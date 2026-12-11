@@ -1,3 +1,14 @@
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+const getApiUrl = (url) => {
+  if (/^https?:\/\//i.test(url)) {
+    return url;
+  }
+
+  return `${API_BASE_URL}${url.startsWith('/') ? url : `/${url}`}`;
+};
+
 export const apiFetch = async (url, options = {}) => {
   const token = sessionStorage.getItem('app_token');
 
@@ -6,18 +17,19 @@ export const apiFetch = async (url, options = {}) => {
   };
 
   if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+    headers.Authorization = `Bearer ${token}`;
   }
 
-  // Automatically set Content-Type if body is present and not FormData
-  if (options.body && typeof options.body === 'string' && !headers['Content-Type']) {
+  if (
+    options.body &&
+    typeof options.body === 'string' &&
+    !headers['Content-Type']
+  ) {
     headers['Content-Type'] = 'application/json';
   }
 
-  const response = await fetch(url, {
+  return fetch(getApiUrl(url), {
     ...options,
     headers,
   });
-
-  return response;
 };
